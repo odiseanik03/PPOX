@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>PPOX Report - {{ run_id }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    h1, h2 { margin-bottom: 6px; }
+    pre { background: #f5f5f5; padding: 12px; overflow-x: auto; }
+    img { max-width: 100%; height: auto; border: 1px solid #ddd; margin: 8px 0; }
+    table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+    th, td { border: 1px solid #ddd; padding: 6px; font-size: 12px; }
+    th { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <h1>PPOX Thesis Report</h1>
+  <div><b>Project</b>: {{ project }} | <b>Run</b>: {{ run_id }} | <b>Timestamp</b>: {{ timestamp }}</div>
+
+  <h2>Reproducibility</h2>
+  <div><b>Seed</b>: {{ seed }}</div>
+
+  <h2>Configuration</h2>
+  <pre>{{ config_json }}</pre>
+
+  {% if metrics_table_html %}
+    <h2>Metrics</h2>
+    {{ metrics_table_html | safe }}
+  {% endif %}
+
+  <h2>Key Plots</h2>
+  {% for p in plot_paths %}
+    <div><b>{{ p }}</b></div>
+    <img src="{{ p }}" />
+  {% endfor %}
+
+
+    {% if metrics_table_html %}
+      <h2>Results</h2>
+      <h3>Metrics</h3>
+      {{ metrics_table_html | safe }}
+    {% endif %}
+
+    {% if sections %}
+      <h2>Areas</h2>
+      {% for s in sections %}
+        <h3>{{ s.title }}</h3>
+
+        {% if s.inputs %}
+          <h4>Inputs</h4>
+          <table>
+            <thead>
+              <tr><th>Field</th><th>Value</th></tr>
+            </thead>
+            <tbody>
+              {% for k, v in s.inputs.items() %}
+                {% if v is not none and v != {} and v != [] and v != '' %}
+                  <tr><td>{{ k }}</td><td>{{ v }}</td></tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+
+        {% if s.plots %}
+          <h4>Graphs</h4>
+          {% for p in s.plots %}
+            <div class="plot">
+              <img src="{{ p }}" alt="{{ p }}">
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+    {% if eval_table_html %}
+      <h2>Evaluation</h2>
+      {{ eval_table_html | safe }}
+    {% endif %}
+
+    {% if train_table_html %}
+      <h2>PPO Training</h2>
+      <h3>Progress (tail)</h3>
+      {{ train_table_html | safe }}
+    {% endif %}
+
+    {% if traj_table_html %}
+      <h2>Trajectories</h2>
+      <h3>Tail</h3>
+      {{ traj_table_html | safe }}
+    {% endif %}
+
+    {% if hpc_table_html %}
+      <h2>HPC</h2>
+      {{ hpc_table_html | safe }}
+    {% endif %}
+
+    <details>
+      <summary>Configuration (details)</summary>
+      <pre>{{ config_json }}</pre>
+    </details>
